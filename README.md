@@ -10,6 +10,7 @@ copy.
 | [`maven-build.yml`](.github/workflows/maven-build.yml) | `mvn clean install` on push and pull request; surefire reports on failure |
 | [`maven-release.yml`](.github/workflows/maven-release.yml) | `release:prepare` + `release:perform` to the Central Portal, signed, then a GitHub Release from `CHANGELOG.md` |
 | [`maven-snapshot.yml`](.github/workflows/maven-snapshot.yml) | run by hand: `deploy` of the branch's `-SNAPSHOT` to the Central Portal's snapshot repository, unsigned |
+| [`maven-sonar.yml`](.github/workflows/maven-sonar.yml) | run by hand: `install` with the tests, then the analysis and its coverage to SonarCloud |
 | [`dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml) | auto-merge for Dependabot's patch and minor updates, once the build passes |
 
 The callers to copy are in [`examples/`](examples). Each is a few lines apart from `release.yml`'s dispatch
@@ -122,6 +123,24 @@ locally, add to `~/.m2/settings.xml`:
   <activeProfile>central-portal-snapshots</activeProfile>
 </activeProfiles>
 ```
+
+### `maven-sonar.yml`
+
+Run by hand from a `workflow_dispatch` caller ([`examples/sonar.yml`](examples/sonar.yml)), on the branch to
+analyse. It runs `mvn -B clean install` with the tests, then
+`mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar` for the given project.
+
+| input | default | |
+|---|---|---|
+| `project-key` | *required* | the SonarCloud project key, e.g. `lolaf-org_staffix` |
+| `organization` | `lolaf-org` | the SonarCloud organization |
+| `extra-maven-args` | *empty* | added to `-B clean install`, e.g. `-T1C` or a profile to turn off |
+| `java-version`, `toolchain-jdks`, `central-snapshots` | as above | |
+| `timeout-minutes` | `45` | a full build with its tests |
+
+Secret `SONAR_TOKEN`, a SonarCloud token allowed to analyse the project. Automatic Analysis must be off for the
+project, as SonarCloud refuses an analysis sent from CI while it is on. Coverage shows only when the build writes a
+JaCoCo XML report and `sonar.coverage.jacoco.xmlReportPaths` points at it.
 
 ### `dependabot-auto-merge.yml`
 

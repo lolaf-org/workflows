@@ -1,0 +1,150 @@
+name: maven sonar
+
+# Builds a lolaf-org Maven repository with its tests and sends the analysis, coverage included, to SonarCloud.
+# Called from the repository's own workflow_dispatch workflow; the caller owns `concurrency` and passes
+# `secrets: inherit`. The branch is the one picked when dispatching.
+#
+# What the calling repository must already have:
+# - the project in SonarCloud with Automatic Analysis turned off, which refuses an analysis sent from CI;
+# - `sonar.coverage.jacoco.xmlReportPaths` pointing at a JaCoCo XML report its build writes, as Automatic Analysis
+#   never imports coverage.
+
+on:
+  workflow_call:
+    inputs:
+      project-key:
+        description: 'The SonarCloud project key, e.g. lolaf-org_staffix'
+        type: string
+        required: true
+      organization:
+        description: 'The SonarCloud organization'
+        type: string
+        default: 'lolaf-org'
+      extra-maven-args:
+        description: 'Arguments added to the build command line, e.g. -T1C or a profile to turn off'
+        type: string
+        default: ''
+      java-version:
+        description: 'The JDK Maven runs on'
+        type: string
+        default: '21'
+      toolchain-jdks:
+        description: 'Extra JDKs to provision for maven-toolchains, one per line'
+        type: string
+        default: ''
+      timeout-minutes:
+        description: 'Job ceiling, a full build with its tests included'
+        type: number
+        default: 45
+      central-snapshots:
+        description: >-
+          Resolve -SNAPSHOT dependencies from the Central Portal's snapshot repository, where
+          maven-snapshot.yml publishes them. Releases still come from Maven Central only.
+        type: boolean
+        default: true
+    secrets:
+      SONAR_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sonar:
+    name: sonar
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+
+    steps:
+      # The whole history, which SonarCloud needs to blame lines and to find the new code.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - if: inputs.toolchain-jdks != ''
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ inputs.toolchain-jdks }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+
+      - name: Resolve snapshots from the Central Portal
+        if: inputs.central-snapshots
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'SETTINGS'
+          <settings>
+            <profiles>
+              <profile>
+                <id>central-portal-snapshots</id>
+                <repositories>
+                  <repository>
+                    <id>central-portal-snapshots</id>
+                    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+                    <releases>
+                      <enabled>false</enabled>
+                    </releases>
+                    <snapshots>
+                      <enabled>true</enabled>
+                      <updatePolicy>always</updatePolicy>
+                    </snapshots>
+                  </repository>
+                </repositories>
+                <pluginRepositories>
+                  <pluginRepository>
+                    <id>central-portal-snapshots</id>
+                    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+                    <releases>
+                      <enabled>false</enabled>
+                    </releases>
+                    <snapshots>
+                      <enabled>true</enabled>
+                      <updatePolicy>always</updatePolicy>
+                    </snapshots>
+                  </pluginRepository>
+                </pluginRepositories>
+              </profile>
+            </profiles>
+            <activeProfiles>
+              <activeProfile>central-portal-snapshots</activeProfile>
+            </activeProfiles>
+          </settings>
+          SETTINGS
+
+      # Installed rather than verified, so the analysis below resolves the modules from the local repository.
+      - name: Build and test
+        env:
+          EXTRA_ARGS: ${{ inputs.extra-maven-args }}
+        run: |
+          # shellcheck disable=SC2086 # the extra arguments are split on purpose
+          ./mvnw -B clean install $EXTRA_ARGS
+
+      - name: Analyse
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          ORGANIZATION: ${{ inputs.organization }}
+          PROJECT_KEY: ${{ inputs.project-key }}
+        run: |
+          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            -Dsonar.organization="$ORGANIZATION" -Dsonar.projectKey="$PROJECT_KEY"
+
+      - name: Say where it went
+        env:
+          PROJECT_KEY: ${{ inputs.project-key }}
+        run: |
+          echo "### Analysis sent to SonarCloud" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://sonarcloud.io/project/overview?id=$PROJECT_KEY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload surefire reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports
+          path: '**/target/surefire-reports/**'
+          retention-days: 7
+          if-no-files-found: ignore
