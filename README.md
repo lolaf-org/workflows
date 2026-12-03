@@ -134,7 +134,7 @@ analyse. It runs `mvn -B clean install` with the tests, then
 |---|---|---|
 | `project-key` | *required* | the SonarCloud project key, e.g. `lolaf-org_staffix` |
 | `organization` | `lolaf-org` | the SonarCloud organization |
-| `extra-maven-args` | *empty* | added to `-B clean install`, e.g. `-T1C` or a profile to turn off |
+| `extra-maven-args` | *empty* | added to the build and to the analysis, e.g. `-T1C` or a profile to turn off |
 | `java-version`, `toolchain-jdks`, `central-snapshots` | as above | |
 | `timeout-minutes` | `45` | a full build with its tests |
 

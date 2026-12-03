@@ -5,6 +5,11 @@ All notable changes to these workflows are recorded here, in the format of
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). For a workflow, a breaking change is a removed or
 renamed input or secret, or a changed check name.
 
+## [1.2.1] - 2026-12-03
+
+- `maven-sonar.yml` passes `extra-maven-args` to the analysis too, not only to the build. Turning a profile off
+  there left its modules in the analysis, which could fail with "Unable to determine structure of project".
+
 ## [1.2.0] - 2026-12-02
 
 - `maven-sonar.yml`: builds a repository with its tests and sends the analysis, coverage included, to SonarCloud,
@@ -35,6 +40,7 @@ First version, factored out of the copies ringos, betty and staffix each carried
 - `dependabot-auto-merge.yml` leaves bumps of this repository for a human.
 - `templates/dependabot-common.yml` and a weekly drift check against every consumer.
 
+[1.2.1]: https://github.com/lolaf-org/workflows/releases/tag/v1.2.1
 [1.2.0]: https://github.com/lolaf-org/workflows/releases/tag/v1.2.0
 [1.1.1]: https://github.com/lolaf-org/workflows/releases/tag/v1.1.1
 [1.1.0]: https://github.com/lolaf-org/workflows/releases/tag/v1.1.0

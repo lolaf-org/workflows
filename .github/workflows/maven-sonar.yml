@@ -21,7 +21,7 @@ on:
         type: string
         default: 'lolaf-org'
       extra-maven-args:
-        description: 'Arguments added to the build command line, e.g. -T1C or a profile to turn off'
+        description: 'Arguments added to the build and analysis command lines, e.g. -T1C or a profile to turn off'
         type: string
         default: ''
       java-version:
@@ -129,9 +129,11 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           ORGANIZATION: ${{ inputs.organization }}
           PROJECT_KEY: ${{ inputs.project-key }}
+          EXTRA_ARGS: ${{ inputs.extra-maven-args }}
         run: |
+          # shellcheck disable=SC2086 # the extra arguments are split on purpose
           ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-            -Dsonar.organization="$ORGANIZATION" -Dsonar.projectKey="$PROJECT_KEY"
+            -Dsonar.organization="$ORGANIZATION" -Dsonar.projectKey="$PROJECT_KEY" $EXTRA_ARGS
 
       - name: Say where it went
         env:
