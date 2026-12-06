@@ -1,9 +1,11 @@
 # lolaf-org/workflows
 
 The CI and release machinery shared by the lolaf-org Maven repositories:
-[ringos](https://github.com/lolaf-org/ringos), [betty](https://github.com/lolaf-org/betty) and
-[staffix](https://github.com/lolaf-org/staffix). Each of them calls these workflows rather than carrying its own
-copy.
+[ringos](https://github.com/lolaf-org/ringos), [betty](https://github.com/lolaf-org/betty),
+[replicos](https://github.com/lolaf-org/replicos), [primos](https://github.com/lolaf-org/primos),
+[staffix](https://github.com/lolaf-org/staffix), [staffix-admin](https://github.com/lolaf-org/staffix-admin) and
+[parent-pom](https://github.com/lolaf-org/parent-pom), the parent POM the others inherit. Each of them calls these
+workflows rather than carrying its own copy.
 
 | workflow | what it does |
 |---|---|
@@ -73,8 +75,9 @@ Secrets, all required, passed with `secrets: inherit`:
 | `GPG_KEYNAME` | the **primary** key id, so that gpg picks whichever signing subkey is currently valid |
 | `CENTRAL_TOKEN_USERNAME`, `CENTRAL_TOKEN_PASSWORD` | the Central Portal user token |
 
-The calling repository's poms must already carry the release setup this workflow drives: the list is at the top
-of [`maven-release.yml`](.github/workflows/maven-release.yml).
+The calling repository must already carry the release setup this workflow drives. Inheriting
+[`org.lolaf:lolaf-parent`](https://github.com/lolaf-org/parent-pom) brings it; the full list is at the top of
+[`maven-release.yml`](.github/workflows/maven-release.yml).
 
 ### `maven-snapshot.yml`
 
@@ -151,7 +154,10 @@ No inputs. The calling job grants `contents: write` and `pull-requests: write`, 
 It cannot be imported, so each repository keeps its own.
 [`templates/dependabot-common.yml`](templates/dependabot-common.yml) is the part they share, and
 [`dependabot drift`](.github/workflows/dependabot-drift.yml) checks weekly that every repository's file still
-contains all of it. What a repository adds beyond it, such as a benchmark group or a held dependency, is its own.
+contains all of it. What a repository adds beyond it, such as a group or a held dependency, is its own.
+
+The template groups nothing: the plugin and test library versions are in `lolaf-parent`, whose own
+`dependabot.yml` groups them.
 
 To check a file locally:
 

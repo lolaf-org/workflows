@@ -45,4 +45,5 @@ jobs:
       - name: Every consumer's dependabot.yml contains the template
         run: |
           pip install --quiet pyyaml==6.0.2
-          python scripts/dependabot-drift.py lolaf-org/ringos lolaf-org/betty lolaf-org/staffix
+          python scripts/dependabot-drift.py lolaf-org/ringos lolaf-org/betty lolaf-org/replicos \
+            lolaf-org/primos lolaf-org/staffix lolaf-org/staffix-admin lolaf-org/parent-pom

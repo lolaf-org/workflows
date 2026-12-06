@@ -7,7 +7,7 @@
   `updates` entries are paired by (package-ecosystem, directory) so that a mismatch names the block;
 - anything else must be equal.
 
-Anything a repository adds beyond the template - a benchmark group, a held dependency - is its own.
+Anything a repository adds beyond the template - a group, a held dependency - is its own.
 
     dependabot-drift.py owner/repo [owner/repo ...]   check those repositories' default branches
     dependabot-drift.py --file path [--file path ...] check local files
@@ -77,12 +77,12 @@ def fetch(repo):
 def self_test(template):
     assert not list(missing(template, template, "$")), "the template must contain itself"
     extended = copy.deepcopy(template)
-    extended["updates"][1]["groups"]["extra"] = {"patterns": ["org.example:*"]}
-    extended["updates"][1]["groups"]["maven-plugins"]["patterns"].append("org.example:plugin")
+    extended["updates"][1]["groups"] = {"extra": {"patterns": ["org.example:*"]}}
+    extended["updates"][1]["ignore"].append({"dependency-name": "org.example:held"})
     assert not list(missing(template, extended, "$")), "additions must be allowed"
     changed = copy.deepcopy(template)
     changed["updates"][0]["schedule"]["interval"] = "daily"
-    del changed["updates"][1]["groups"]["test-libraries"]["patterns"][0]
+    del changed["updates"][1]["ignore"][0]["update-types"][0]
     found = list(missing(template, changed, "$"))
     assert len(found) == 2, f"a change and a removal must both be reported, got {found}"
     print("self-test passed")

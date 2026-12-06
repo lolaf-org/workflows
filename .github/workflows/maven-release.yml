@@ -5,9 +5,10 @@ name: maven release
 # dispatch inputs, owns `concurrency: release`, and passes `secrets: inherit`.
 #
 # What the calling repository must already have, none of which this file can check up front:
-# - maven-release-plugin configured with `releaseProfiles=release`, `useReleaseProfile=false` and an
-#   `<arguments>` ending in `${release.extraArguments}`;
-# - a `release` profile carrying maven-gpg-plugin and central-publishing-maven-plugin;
+# - the release setup of org.lolaf:lolaf-parent, which it gets by inheriting that POM: maven-release-plugin
+#   with `releaseProfiles=release`, `useReleaseProfile=false` and an `<arguments>` ending in
+#   `${release.extraArguments}`, and a `release` profile carrying maven-gpg-plugin and
+#   central-publishing-maven-plugin;
 # - an HTTPS `developerConnection`, because the credential that pushes is a token;
 # - a CHANGELOG.md with a `## [x.y.z]` section, and its `[x.y.z]:` link definition, for the version;
 # - `enforce_admins` off on main, and a CI_GITHUB_TOKEN whose owner is a repository admin (below).
