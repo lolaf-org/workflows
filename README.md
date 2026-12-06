@@ -128,12 +128,11 @@ locally, add to `~/.m2/settings.xml`:
 
 Run by hand from a `workflow_dispatch` caller ([`examples/sonar.yml`](examples/sonar.yml)), on the branch to
 analyse. It runs `mvn -B clean install` with the tests, then
-`mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar` for the given project.
+`mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar`. The analysis goes to the project the root pom
+names in its properties, `sonar.organization` and `sonar.projectKey`.
 
 | input | default | |
 |---|---|---|
-| `project-key` | *required* | the SonarCloud project key, e.g. `lolaf-org_staffix` |
-| `organization` | `lolaf-org` | the SonarCloud organization |
 | `extra-maven-args` | *empty* | added to the build and to the analysis, e.g. `-T1C` or a profile to turn off |
 | `java-version`, `toolchain-jdks`, `central-snapshots` | as above | |
 | `timeout-minutes` | `45` | a full build with its tests |

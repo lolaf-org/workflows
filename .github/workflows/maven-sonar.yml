@@ -5,6 +5,7 @@ name: maven sonar
 # `secrets: inherit`. The branch is the one picked when dispatching.
 #
 # What the calling repository must already have:
+# - `sonar.organization` and `sonar.projectKey` in its root pom's properties, which say where the analysis goes;
 # - the project in SonarCloud with Automatic Analysis turned off, which refuses an analysis sent from CI;
 # - `sonar.coverage.jacoco.xmlReportPaths` pointing at a JaCoCo XML report its build writes, as Automatic Analysis
 #   never imports coverage.
@@ -12,14 +13,6 @@ name: maven sonar
 on:
   workflow_call:
     inputs:
-      project-key:
-        description: 'The SonarCloud project key, e.g. lolaf-org_staffix'
-        type: string
-        required: true
-      organization:
-        description: 'The SonarCloud organization'
-        type: string
-        default: 'lolaf-org'
       extra-maven-args:
         description: 'Arguments added to the build and analysis command lines, e.g. -T1C or a profile to turn off'
         type: string
@@ -127,20 +120,15 @@ jobs:
       - name: Analyse
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          ORGANIZATION: ${{ inputs.organization }}
-          PROJECT_KEY: ${{ inputs.project-key }}
           EXTRA_ARGS: ${{ inputs.extra-maven-args }}
         run: |
           # shellcheck disable=SC2086 # the extra arguments are split on purpose
-          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-            -Dsonar.organization="$ORGANIZATION" -Dsonar.projectKey="$PROJECT_KEY" $EXTRA_ARGS
+          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar $EXTRA_ARGS
 
       - name: Say where it went
-        env:
-          PROJECT_KEY: ${{ inputs.project-key }}
         run: |
           echo "### Analysis sent to SonarCloud" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://sonarcloud.io/project/overview?id=$PROJECT_KEY" >> "$GITHUB_STEP_SUMMARY"
+          sed -n 's/^dashboardUrl=//p' target/sonar/report-task.txt >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload surefire reports
         if: failure()
