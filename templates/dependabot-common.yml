@@ -22,22 +22,8 @@ updates:
     commit-message:
       prefix: deps
 
-    # Without grouping this is two dozen pinned versions arriving one pull request at a time
-    groups:
-      maven-plugins:
-        patterns:
-          - "org.apache.maven.plugins:*"
-          - "org.codehaus.mojo:*"
-          - "org.sonatype.central:*"
-          - "com.mycila:license-maven-plugin"
-          - "org.projectlombok:lombok-maven-plugin"
-      test-libraries:
-        patterns:
-          - "org.junit:*"
-          - "org.junit.jupiter:*"
-          - "org.mockito:*"
-          - "org.assertj:*"
-          - "org.awaitility:*"
+    # No groups: the plugin and test library versions are in org.lolaf:lolaf-parent. A repository groups
+    # what it still pins.
 
     # Majors are a decision, not a weekly chore.
     ignore:
