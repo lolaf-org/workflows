@@ -1,0 +1,44 @@
+name: docs-site
+description: Builds the documentation site of the calling repository and publishes it on its GitHub Pages
+
+# The calling job must grant `contents: read`, `pages: write` and `id-token: write`, and run in the `github-pages`
+# environment. An action and not a reusable workflow, whose checkout gets the caller's files and not its own scripts.
+inputs:
+  ref:
+    description: Git ref to build the docs from, such as the release tag; the one the workflow runs on when empty
+    default: ''
+
+outputs:
+  page-url:
+    description: The address of the published site
+    value: ${{ steps.deployment.outputs.page_url }}
+
+runs:
+  using: composite
+  steps:
+    # stage.py takes the release version from the latest tag reachable from the ref
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.ref }}
+        fetch-depth: 0
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+
+    - run: pip install --quiet -r "$GITHUB_ACTION_PATH/requirements.txt"
+      shell: bash
+
+    - run: python "$GITHUB_ACTION_PATH/stage.py"
+      shell: bash
+
+    - run: zensical build --strict
+      shell: bash
+      working-directory: target/docs-site
+
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        path: target/docs-site/site
+
+    - id: deployment
+      uses: actions/deploy-pages@v5

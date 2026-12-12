@@ -4,11 +4,20 @@ version: 2
 # A bump here reaches the consumers only when a new tag is cut and their own Dependabot picks it up.
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /docs-site
     schedule:
       interval: weekly
     commit-message:
       prefix: ci
+
+  - package-ecosystem: pip
+    directory: /docs-site
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: docs
 
   # actionlint and pyyaml are pinned inside lint.yml and dependabot-drift.yml, where Dependabot does not
   # look; move them by hand.

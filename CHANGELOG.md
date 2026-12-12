@@ -5,6 +5,12 @@ All notable changes to these workflows are recorded here, in the format of
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). For a workflow, a breaking change is a removed or
 renamed input or secret, or a changed check name.
 
+## [2.1.0] - 2026-12-12
+
+- `docs-site`, an action that builds a repository's documentation site and publishes it on GitHub Pages at
+  `<repository>.lolaf.org`, from a caller run at each release or by hand ([`examples/docs.yml`](examples/docs.yml)).
+  It replaces the script, theme and workflow that staffix and staffix-admin each carried.
+
 ## [2.0.0] - 2026-12-06
 
 - **Breaking:** `maven-sonar.yml` no longer takes `project-key` and `organization`. The analysis goes to the
@@ -46,6 +52,7 @@ First version, factored out of the copies ringos, betty and staffix each carried
 - `dependabot-auto-merge.yml` leaves bumps of this repository for a human.
 - `templates/dependabot-common.yml` and a weekly drift check against every consumer.
 
+[2.1.0]: https://github.com/lolaf-org/workflows/releases/tag/v2.1.0
 [2.0.0]: https://github.com/lolaf-org/workflows/releases/tag/v2.0.0
 [1.2.1]: https://github.com/lolaf-org/workflows/releases/tag/v1.2.1
 [1.2.0]: https://github.com/lolaf-org/workflows/releases/tag/v1.2.0

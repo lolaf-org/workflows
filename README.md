@@ -14,6 +14,7 @@ workflows rather than carrying its own copy.
 | [`maven-snapshot.yml`](.github/workflows/maven-snapshot.yml) | run by hand: `deploy` of the branch's `-SNAPSHOT` to the Central Portal's snapshot repository, unsigned |
 | [`maven-sonar.yml`](.github/workflows/maven-sonar.yml) | run by hand: `install` with the tests, then the analysis and its coverage to SonarCloud |
 | [`dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml) | auto-merge for Dependabot's patch and minor updates, once the build passes |
+| [`docs-site`](docs-site/action.yml) | an action: builds the documentation site and publishes it on GitHub Pages, at `<repository>.lolaf.org` |
 
 The callers to copy are in [`examples/`](examples). Each is a few lines apart from `release.yml`'s dispatch
 inputs, which GitHub gives no way to share.
@@ -148,6 +149,50 @@ JaCoCo XML report and `sonar.coverage.jacoco.xmlReportPaths` points at it.
 
 No inputs. The calling job grants `contents: write` and `pull-requests: write`, and the repository needs
 *Allow auto-merge* turned on.
+
+### `docs-site`
+
+Publishes a repository's `docs/`, with its README as the home page, at `https://<repository>.lolaf.org/`. Run it at
+each release and by hand ([`examples/docs.yml`](examples/docs.yml)).
+
+| input | default | |
+|---|---|---|
+| `ref` | *empty* | the ref to build, such as the release tag; the one the workflow runs on when empty |
+
+The repository holds only what is its own:
+
+- **`mkdocs.yml`**, with the four settings below. [`mkdocs-common.yml`](docs-site/mkdocs-common.yml) has the others, and
+  one set here wins over it.
+- **`docs-site/llms.md`**, from which `llms.txt` is made: a title, a few lines on the project, and a link to each page
+  of the menu with the question it answers. The build fails if a page is missing.
+
+```yaml
+site_name: Ringos
+site_description: One sentence, for search engines.
+repo_name: lolaf-org/ringos
+
+nav:
+  - Getting started:
+      - Overview: index.md
+      - getting-started.md
+```
+
+Write the pages for GitHub: links are rewritten for the site, and one to a file that does not exist fails the build.
+`${ringos.version}` becomes the latest released version, or before the first release the one in the root `pom.xml`.
+
+To see the site locally, from the repository:
+
+```bash
+pip install -r ../workflows/docs-site/requirements.txt
+python3 ../workflows/docs-site/stage.py && cd target/docs-site && zensical serve
+```
+
+For a new site, once:
+
+1. Add a DNS `CNAME` record from `<repository>.lolaf.org` to `lolaf-org.github.io`.
+2. In the repository's settings, under *Pages*, choose *GitHub Actions* as the source and set the custom domain. Then
+   turn on *Enforce HTTPS*, once GitHub has the certificate.
+3. Add the site to the sitemap of `www.lolaf.org`.
 
 ## `dependabot.yml`
 

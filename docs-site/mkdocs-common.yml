@@ -1,0 +1,52 @@
+# What every documentation site has in common. A project's own mkdocs.yml is merged over it: its mappings are completed,
+# its lists replace these. stage.py fills in the two URLs.
+site_url: ${site_url}
+repo_url: ${repo_url}
+edit_uri: ""
+copyright: Apache License 2.0 · <a href="https://www.lolaf.org/">lolaf.org</a> · <a href="${repo_url}/tags">Older versions</a>
+
+docs_dir: docs
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: green
+      toggle:
+        icon: material/brightness-4
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: green
+      toggle:
+        icon: material/brightness-7
+        name: Light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+
+# A mapping and not a list, so that a project adds a plugin without repeating these
+plugins:
+  search: {}
+
+validation:
+  anchors: warn
