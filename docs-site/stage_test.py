@@ -48,6 +48,10 @@ GUIDE = """\
 ```
 [kept](../README.md) ${sample.version}
 ```
+
+```mermaid
+flowchart LR
+```
 """
 POM = """\
 <project xmlns="http://maven.apache.org/POM/4.0.0">
@@ -142,6 +146,7 @@ class StageTest(unittest.TestCase):
         self.assertIn('href="https://github.com/lolaf-org/sample/tags"', home)
         self.assertIn("https://sample.lolaf.org/", home)
         self.assertTrue((staging / "site/old/index.html").exists())
+        self.assertIn('<pre class="mermaid">', (staging / "site/guide/index.html").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

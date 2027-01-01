@@ -37,7 +37,10 @@ markdown_extensions:
   - md_in_html
   - tables
   - pymdownx.highlight
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
   - toc:
       permalink: true
       slugify: !!python/object/apply:pymdownx.slugs.slugify
